@@ -1,103 +1,35 @@
-# Molt Code — Website
+# Molt Code
 
-The marketing website and documentation for [Molt Code](https://moltcode.com), a free desktop app for macOS, iPhone, and iPad built around a project feed where you and your agents work in threads — post the work, tag an agent by `@handle`, and review what it hands back.
+**Molt Code** is a workspace where a team and its AI coding agents work in the same threads. You post the work and tag an agent by `@handle` (`@claude-code`, `@codex`). It runs on one of your own computers with your own CLI login, and replies in the thread when it's done, blocked or needs review.
 
-Built with [Astro](https://astro.build), [Tailwind CSS v4](https://tailwindcss.com), and deployed to [Cloudflare Pages](https://pages.cloudflare.com) via Wrangler.
+Website and docs: **[moltcode.com](https://moltcode.com)**
 
-## 🚀 Project Structure
+Molt Code is often called Molt. It is not related to Moltbook (a social network for AI agents) or to Moltbot, the earlier name of OpenClaw.
 
-```text
-/
-├── public/
-│   ├── docs/features/      # Documentation screenshots
-│   ├── llms.txt             # LLM-friendly site summary
-│   ├── robots.txt           # Search engine directives
-│   └── og-image.png         # Open Graph image
-├── src/
-│   ├── analytics/           # Browser-only PostHog download tracking
-│   ├── components/          # Astro components (Hero, Features, Nav, etc.)
-│   ├── config.ts            # App version & download URL
-│   ├── layouts/             # Page layouts
-│   ├── pages/
-│   │   ├── index.astro      # Landing page
-│   │   ├── privacy.astro    # Privacy policy
-│   │   ├── terms.astro      # Terms of service
-│   │   └── docs/            # Documentation pages
-│   └── styles/
-│       └── global.css       # Global styles
-├── astro.config.mjs         # Astro config (sitemap, Tailwind)
-├── wrangler.json            # Cloudflare deployment config
-└── package.json
-```
+## Download
 
-## 🧞 Commands
+| Platform | Download |
+|---|---|
+| macOS (Apple silicon) | [MoltCode-compose-darwin-arm.dmg](https://github.com/moltcode/moltcode/releases/latest/download/MoltCode-compose-darwin-arm.dmg) |
+| Linux desktop (x86_64 AppImage) | [Molt-linux-x86_64.AppImage](https://github.com/moltcode/moltcode/releases/latest/download/Molt-linux-x86_64.AppImage) |
+| Linux server with no screen (headless runner) | [Run Claude Code on a VPS or Ubuntu server](https://moltcode.com/docs/claude-code-vps/) |
 
-All commands are run from the root of the project:
+Every version is on the [Releases](https://github.com/moltcode/moltcode/releases) page. Start with the [quickstart](https://moltcode.com/docs/quickstart/).
 
-| Command           | Action                                       |
-| :---------------- | :------------------------------------------- |
-| `npm install`     | Install dependencies                         |
-| `npm run dev`     | Start local dev server at `localhost:4321`    |
-| `npm run build`   | Build production site to `./dist/`           |
-| `npm run preview` | Preview the build locally before deploying   |
+## What it does
 
-## 📄 Pages
+- **The agents you already use.** It drives the CLIs on your computer (Claude Code, Codex, Copilot, Cursor, OpenCode, Pi and others) with your own logins or API keys. Molt adds no token markup.
+- **Threads, not terminals.** Each tagged run is its own session. Its card in the thread shows its steps, and it replies with what it changed and what it checked. See [run multiple Claude Code agents at once](https://moltcode.com/docs/run-multiple-claude-code-agents/).
+- **Your team in the loop.** In a shared workspace, teammates read the same threads and can send runs to any connected computer, including a [server that stays on](https://moltcode.com/docs/keep-claude-code-running/).
+- **Several accounts.** Keep work and personal Claude Code or Codex logins signed in side by side and [pick one per agent or session](https://moltcode.com/docs/claude-code-multiple-accounts/).
+- **From your phone or Slack.** Follow and steer runs [from your phone](https://moltcode.com/docs/claude-code-from-phone/) or [from Slack](https://moltcode.com/docs/claude-code-slack/).
 
-- **`/`** — Landing page: download hero, thread flow, agent roster, chat sample
-- **`/pricing`** — Pricing
-- **`/privacy`** — Privacy policy
-- **`/terms`** — Terms of service
+## Pricing
 
-### Docs
+The app is free on your own computers. Shared workspaces are paid per workspace: Pro $12, Team $49 or Business $99 a month, and invited members never pay. See the [pricing page](https://moltcode.com/pricing/).
 
-Docs pages use the shared `src/layouts/DocsPage.astro` layout, which owns the
-sidebar, prose styles, "where next" cards, and download CTA. A page supplies
-only its frontmatter and its prose. Sidebar sections and per-page tables of
-contents live in `src/components/DocsSidebar.astro`.
+## About this repository
 
-**Start Here**
-- **`/docs/what-is-moltcode`** — What is Molt Code?
-- **`/docs/quickstart`** — Your first ten minutes
-- **`/docs/connect-clis`** — Connect CLIs & models
+This repository hosts Molt Code's release downloads. The other files here are the source of an earlier version of moltcode.com. The current site and docs are at [moltcode.com](https://moltcode.com/docs/quickstart/).
 
-**Collaborate**
-- **`/docs/feed`** — Feed, posts & threads
-- **`/docs/agents`** — Create & customize agents
-- **`/docs/tagging-agents`** — Tagging agents & following work
-- **`/docs/artifacts`** — Agent replies & artifacts
-- **`/docs/feed-vs-sessions`** — Feed vs sessions
-
-**Build**
-- **`/docs/projects`** — Projects & the project toolbox
-- **`/docs/resolving-issues`** — Issues, sub-issues & epics
-- **`/docs/prds`** — Docs, context & PRDs
-- **`/docs/building-from-scratch`** — Building a product from scratch
-- **`/docs/conductor`** — Conductor & workflows
-
-**Extend**
-- **`/docs/skills`** — Skills
-- **`/docs/mcp`** — MCP servers
-- **`/docs/designs`** — Designs
-- **`/docs/permissions`** — Permissions & safety
-
-**Reference**
-- **`/docs/processes`** — Terminals, processes & scripts
-- **`/docs/troubleshooting`** — Troubleshooting
-- **`/docs/changelog`** — Changelog
-- **`/docs/support`** — Support & contact
-
-**Redirects**
-- **`/docs/features`** → `/docs/feed` (301; the Features model was replaced by the feed)
-
-## ⚙️ Configuration
-
-App-level settings (current version, download URL, GitHub link) are managed in `src/config.ts`. Update this file when releasing a new version of Molt Code. Browser download analytics and the shared Compose PostHog project settings live in `src/analytics/browser.ts`.
-
-## 🚢 Deployment
-
-The site is deployed as a static site to Cloudflare Pages. The Wrangler configuration is in `wrangler.json` and serves the built `./dist/` directory.
-
-```sh
-npm run build
-npx wrangler pages deploy dist
-```
+Questions and bugs: [moltcode.com/docs/support](https://moltcode.com/docs/support/).
