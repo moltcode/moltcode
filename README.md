@@ -4,7 +4,7 @@
 
 Website and docs: **[moltcode.com](https://moltcode.com)**
 
-Molt Code is often called Molt. It is not related to Moltbook (a social network for AI agents) or to Moltbot, the earlier name of OpenClaw.
+Molt Code is often called Molt. It is not related to Moltbook (a social network for AI agents), to Moltbot (the earlier name of OpenClaw) or to moltcode.io, a separate project run by someone else.
 
 ## Download
 
