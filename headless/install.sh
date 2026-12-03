@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Molt headless one-shot installer (published to R2 as install.sh).
+# Molt headless one-shot installer (published on GitHub as install.sh).
 #
 #   curl -fsSL https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless/install.sh | sh
 #   curl -fsSL https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless/install.sh | sh -s -- --token mcr_...
