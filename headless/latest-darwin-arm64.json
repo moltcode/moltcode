@@ -1,9 +1,9 @@
 {
   "name": "molt-headless",
-  "version": "1.0.552",
+  "version": "1.0.553",
   "os": "darwin",
   "arch": "arm64",
-  "url": "https://github.com/moltcode/moltcode/releases/download/headless-v1.0.552/molt-headless-1.0.552-darwin-arm64.tar.gz",
-  "sha256": "ea981c8e967fcc9f2cc35ffa55f2293be443add0b140526ca9ed2791edef3b87",
-  "size": 99495339
+  "url": "https://github.com/moltcode/moltcode/releases/download/headless-v1.0.553/molt-headless-1.0.553-darwin-arm64.tar.gz",
+  "sha256": "3ff9c6462c618697bd9cf33e34cb86c84d59e2afca08dffd43ead50127345f99",
+  "size": 99591781
 }
