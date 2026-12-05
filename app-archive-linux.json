@@ -2,15 +2,15 @@
   "appName": "Molt Code",
   "items": [
     {
-      "version": "1.0.559",
+      "version": "1.0.560",
       "platform": "linux",
       "client": "native",
       "arch": "x86_64",
-      "url": "https://github.com/moltcode/moltcode/releases/download/v1.0.559/Molt-linux-x86_64.AppImage",
-      "htmlUrl": "https://github.com/moltcode/moltcode/releases/tag/v1.0.559",
-      "date": "2026-12-05T10:59:32Z",
-      "size": 207456760,
-      "sha256": "1c14a69cb9d0c38aee8069540d8a3f3407f3710add284e9bfee626313e6c88ee"
+      "url": "https://github.com/moltcode/moltcode/releases/download/v1.0.560/Molt-linux-x86_64.AppImage",
+      "htmlUrl": "https://github.com/moltcode/moltcode/releases/tag/v1.0.560",
+      "date": "2026-12-05T17:51:15Z",
+      "size": 207653368,
+      "sha256": "fdfb4413b4d61337ac327521c1400ac9b1e8c031a8ec09b8b4438290f71a6fcd"
     }
   ]
 }
