@@ -22,5 +22,5 @@
 
   <!-- Text -->
   <text x="600" y="420" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="72" font-weight="700" fill="#fafaf9">Molt Code</text>
-  <text x="600" y="480" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="28" fill="#a8a29e">The AI Workstation for Vibe Coding</text>
+  <text x="600" y="480" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="28" fill="#a8a29e">The collaborative workspace for teams and AI agents</text>
 </svg>
