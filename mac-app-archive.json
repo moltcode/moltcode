@@ -2,25 +2,25 @@
   "appName": "Molt Code",
   "items": [
     {
-      "version": "1.0.580",
-      "build": "7019",
+      "version": "1.0.581",
+      "build": "7089",
       "platform": "macos",
       "client": "native",
       "bundleId": "com.moltcode.molt",
       "arch": "arm64",
       "minimumSystemVersion": "13.0",
-      "url": "https://github.com/moltcode/moltcode/releases/download/v1.0.580/MoltCode-compose-darwin-arm.dmg",
+      "url": "https://github.com/moltcode/moltcode/releases/download/v1.0.581/MoltCode-compose-darwin-arm.dmg",
       "downloadUrl": "https://assets.moltcode.com/release/bridge/macos/1.0.349/MoltCode-compose-darwin-arm.dmg",
       "size": 324334672,
       "sha256": "9bca15557d3b62e4c7ea59c930911053443a1e132e3bbb7c9cfdaf8c46051448",
-      "htmlUrl": "https://github.com/moltcode/moltcode/releases/tag/v1.0.580",
-      "date": "2026-12-11T03:28:52Z",
+      "htmlUrl": "https://github.com/moltcode/moltcode/releases/tag/v1.0.581",
+      "date": "2026-12-12T02:17:32Z",
       "asset": {
-        "url": "https://github.com/moltcode/moltcode/releases/download/v1.0.580/MoltCode-compose-darwin-arm.dmg",
-        "size": 98647260,
-        "sha256": "c73310bc97bac9f909bd347c82db70f51c4dbdf681d11f7cabc8f35e80d35814"
+        "url": "https://github.com/moltcode/moltcode/releases/download/v1.0.581/MoltCode-compose-darwin-arm.dmg",
+        "size": 109289703,
+        "sha256": "31b7f61292c7f21f66c85683f3b2d3f4c33c8965697b3f916bb62c8bb339a345"
       },
-      "notes": "Molt for macOS 1.0.580."
+      "notes": "Molt for macOS 1.0.581."
     }
   ]
 }
