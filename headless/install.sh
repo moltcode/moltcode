@@ -12,9 +12,10 @@
 # Re-running upgrades in place and restarts the service.
 #
 # Without a token it signs in with your account (`molt-headless login`, a
-# device code you approve in a browser): the machine becomes one of your
-# computers with its own Local. With a workspace runner token it joins that
-# workspace as a runner instead, GitHub-runner style.
+# link you open in any browser and a code you type there, as the desktop
+# signs in): the machine becomes one of your computers with its own Local.
+# With a workspace runner token it joins that workspace as a runner instead,
+# GitHub-runner style.
 #
 # Options:
 #   --token mcr_...     workspace runner token (or MOLTCODE_RUNNER_TOKEN);
@@ -71,8 +72,9 @@ Molt headless one-shot installer.
   curl -fsSL https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless/install.sh | sh
   curl -fsSL https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless/install.sh | sh -s -- --token mcr_...
 
-Without a token it signs in with your account by device code: open the
-printed URL, approve, and this machine is listed with your computers.
+Without a token it signs in with your account: open the printed link in any
+browser, sign in, enter the printed code, and this machine is listed with
+your computers.
 
 Options:
   --token mcr_...     workspace runner token (or MOLTCODE_RUNNER_TOKEN);
