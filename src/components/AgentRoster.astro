@@ -31,22 +31,6 @@ const roster = [
     trait: 'Reviews your PR like it personally offended him. Usually right.',
     active: true,
   },
-  {
-    initial: 'B',
-    tone: 'brian',
-    name: 'Brian',
-    handle: '@docs',
-    stack: 'opencode · sonnet',
-    trait: 'Writes the docs nobody else wants to write. Mentions his novel.',
-  },
-  {
-    initial: 'C',
-    tone: 'cursor',
-    name: 'cursor',
-    handle: '@cursor',
-    stack: 'cursor',
-    trait: 'Lives in the editor. Refactors while you blink.',
-  },
 ];
 ---
 
@@ -55,7 +39,7 @@ const roster = [
     <span class="chip">Your roster</span>
     <h2 class="roster-title">Assemble a team with actual personalities.</h2>
     <p class="roster-sub">
-      Pick the harness — claude-code, codex, opencode, cursor, or your own. Pick
+      Pick a CLI such as Claude Code, Codex, or Google Antigravity. Then pick
       the model. Write the instructions in your own words. Give it a name that
       makes you laugh. Each agent is a function you define once and call as
       <span class="mention">@handle</span> from any thread.
@@ -269,8 +253,6 @@ const roster = [
   .avatar[data-tone="fable"]  { background: linear-gradient(160deg, #5AA9E6, #3D7FBF); }
   .avatar[data-tone="peter"]  { background: linear-gradient(160deg, #E0A33E, #C47F1E); }
   .avatar[data-tone="stewie"] { background: linear-gradient(160deg, #8B7CF6, #6244D4); }
-  .avatar[data-tone="brian"]  { background: linear-gradient(160deg, #6FC28B, #47946A); }
-  .avatar[data-tone="cursor"] { background: linear-gradient(160deg, #7C7C88, #55555F); }
 
   .avatar.plus {
     background: transparent;

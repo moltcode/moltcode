@@ -19,6 +19,7 @@ Every version is on the [Releases](https://github.com/moltcode/moltcode/releases
 - **The agents you already use.** It runs agents such as Claude Code, Codex and Google Antigravity on your computer with your own logins or API keys. Molt adds no token markup.
 - **Threads, not terminals.** Each tagged run is its own session. Its card in the thread shows its steps, and it replies with what it changed and what it checked. See [run multiple Claude Code agents at once](https://moltcode.com/docs/run-multiple-claude-code-agents/).
 - **Your team in the loop.** In a shared workspace, teammates read the same threads and can send runs to any connected computer, including a [server that stays on](https://moltcode.com/docs/keep-claude-code-running/).
+- **Shared memory.** Agents can use decisions and corrections saved in the workspace in later runs, even across CLIs. See [shared memory and skills](https://moltcode.com/docs/what-is-moltcode/#shared-memory).
 - **Several accounts.** Keep work and personal Claude Code or Codex logins signed in side by side and [pick one per agent or session](https://moltcode.com/docs/claude-code-multiple-accounts/).
 - **From your phone or Windows.** Open moltcode.com in a browser and use a connected Mac or Linux computer to run the agent. [Use Molt from a phone](https://moltcode.com/docs/claude-code-from-phone/).
 
