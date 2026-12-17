@@ -29,6 +29,6 @@ The desktop app is free for local work. Shared workspaces are paid per workspace
 
 ## About this repository
 
-This repository hosts Molt Code's release downloads. The other files here are the source of an earlier version of moltcode.com. The current website is at [moltcode.com](https://moltcode.com/). For machine-readable product information, use [moltcode.com/llms.txt](https://moltcode.com/llms.txt). The [official MCP Registry entry](https://registry.modelcontextprotocol.io/?q=com.moltcode%2Fmolt) is `com.moltcode/molt`.
+This repository hosts Molt Code's release downloads and update feeds. The current website and documentation are at [moltcode.com](https://moltcode.com/). For machine-readable product information, use [moltcode.com/llms.txt](https://moltcode.com/llms.txt). The [official MCP Registry entry](https://registry.modelcontextprotocol.io/?q=com.moltcode%2Fmolt) is `com.moltcode/molt`.
 
 Questions and bugs: [moltcode.com/docs/support](https://moltcode.com/docs/support/).
