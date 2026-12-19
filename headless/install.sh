@@ -3,7 +3,6 @@
 # Molt headless one-shot installer (published on GitHub as install.sh).
 #
 #   curl -fsSL https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless/install.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless/install.sh | sh -s -- --token mcr_...
 #
 # One command downloads the latest self-contained headless package for this
 # machine (resolved through release/headless/latest-<os>-<arch>.json, sha256
@@ -11,15 +10,11 @@
 # service (launchd on macOS, systemd on Linux) so it survives reboots.
 # Re-running upgrades in place and restarts the service.
 #
-# Without a token it signs in with your account (`molt-headless login`, a
-# link you open in any browser and a code you type there, as the desktop
-# signs in): the machine becomes one of your computers with its own Local.
-# With a workspace runner token it joins that workspace as a runner instead,
-# GitHub-runner style.
+# It signs in with your account (`molt-headless login`, a link you open in any
+# browser and a code you type there, as the desktop signs in): the machine
+# becomes one of your computers with its own Local.
 #
 # Options:
-#   --token mcr_...     workspace runner token (or MOLTCODE_RUNNER_TOKEN);
-#                       enrolls as a runner instead of signing in
 #   --auth-code CODE    a sealed workspace's runner code <code_id>.<secret>
 #                       from an admin's device (or MOLT_AUTH_CODE, which
 #                       keeps it out of the process list); enrolls through
@@ -33,20 +28,18 @@
 #   --platform-url URL  platform base URL (default: https://platform.moltcode.com)
 #   --base-url URL      release base URL (default:
 #                       https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless)
-#   --no-service        install + enroll only; do not set up launchd/systemd
+#   --no-service        install + sign in only; do not set up launchd/systemd
 #   --force             reinstall even if the latest version is already present
 #   --print-service     print the service definition for this OS and exit
 #   -h, --help          show this help
 #
-# Exit codes 3/4/5 from `molt-headless run` mean token revoked / rotated /
-# invalid (3 also: an auth runner removed at auth). They are terminal: the
-# service definitions here do not restart on them; enroll a new token or code
-# to reactivate.
+# Exit code 3 from `molt-headless run` means a sealed-workspace runner was
+# removed at auth. It is terminal: the service definitions here do not restart
+# on it; enroll a new code to reactivate.
 set -eu
 
 BASE_URL="${MOLT_HEADLESS_BASE_URL:-https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless}"
 DATA_DIR="${MOLT_HEADLESS_DATA_DIR:-$HOME/.molt-headless}"
-TOKEN="${MOLTCODE_RUNNER_TOKEN:-}"
 AUTH_CODE="${MOLT_AUTH_CODE:-}"
 AUTH_URL="${MOLT_AUTH_URL:-}"
 AUTH_KEYS="${MOLT_AUTH_PUBLIC_KEYS:-}"
@@ -70,15 +63,11 @@ usage() {
 Molt headless one-shot installer.
 
   curl -fsSL https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless/install.sh | sh
-  curl -fsSL https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless/install.sh | sh -s -- --token mcr_...
 
-Without a token it signs in with your account: open the printed link in any
-browser, sign in, enter the printed code, and this machine is listed with
-your computers.
+It signs in with your account: open the printed link in any browser, sign in,
+enter the printed code, and this machine is listed with your computers.
 
 Options:
-  --token mcr_...     workspace runner token (or MOLTCODE_RUNNER_TOKEN);
-                      enrolls as a workspace runner instead of signing in
   --auth-code CODE    a sealed workspace's runner code <code_id>.<secret>
                       from an admin's device (or MOLT_AUTH_CODE, which keeps
                       it out of the process list); enrolls through molt_auth
@@ -92,15 +81,14 @@ Options:
   --platform-url URL  platform base URL (default: https://platform.moltcode.com)
   --base-url URL      release base URL
                       (default: https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless)
-  --no-service        install + enroll only; skip launchd/systemd setup
+  --no-service        install + sign in only; skip launchd/systemd setup
   --force             reinstall even if the latest version is already present
   --print-service     print the service definition for this OS and exit
   -h, --help          show this help
 
-Exit codes 3/4/5 from `molt-headless run` mean token revoked / rotated /
-invalid (3 also: an auth runner removed at auth). They are terminal: the
-installed service does not restart on them; enroll a new token or code to
-reactivate.
+Exit code 3 from `molt-headless run` means a sealed-workspace runner was
+removed at auth. It is terminal: the installed service does not restart on it;
+enroll a new code to reactivate.
 USAGE
 }
 
@@ -110,7 +98,6 @@ require_option_value() {
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --token) require_option_value "$1" "${2:-}"; TOKEN="$2"; shift 2 ;;
     --auth-code) require_option_value "$1" "${2:-}"; AUTH_CODE="$2"; shift 2 ;;
     --auth-url) require_option_value "$1" "${2:-}"; AUTH_URL="$2"; shift 2 ;;
     --auth-keys) require_option_value "$1" "${2:-}"; AUTH_KEYS="$2"; shift 2 ;;
@@ -180,9 +167,8 @@ Type=simple
 ${unit_user_line}ExecStart=$DATA_DIR/current/bin/molt-headless run --data-dir $DATA_DIR
 Restart=always
 RestartSec=5
-# 3/4/5 = token revoked/rotated/invalid: terminal until a new token is
-# enrolled, so restarting cannot help.
-RestartPreventExitStatus=3 4 5
+# 3 = removed at auth (terminal until re-enrolled or signed in again).
+RestartPreventExitStatus=3
 TimeoutStopSec=90
 KillMode=mixed
 # systemd's default (stop) ends the whole service, backend and every session,
@@ -216,16 +202,16 @@ PLIST
 }
 
 # launchd's KeepAlive cannot exempt specific exit codes, so a wrapper maps
-# the terminal token codes (3/4/5) to a successful exit, which
-# SuccessfulExit=false does not restart.
+# exit code 3 (removed at auth / unsupported legacy enrollment) to a successful
+# exit, which SuccessfulExit=false does not restart.
 launchd_wrapper() {
   cat <<WRAPPER
 #!/bin/sh
 "$DATA_DIR/current/bin/molt-headless" run --data-dir "$DATA_DIR"
 code=\$?
 case "\$code" in
-  3|4|5)
-    echo "molt-headless exited with terminal token code \$code; not restarting (enroll a new token, then restart the service)" >&2
+  3)
+    echo "molt-headless exited with terminal status \$code; not restarting (sign in again or re-enroll, then restart the service)" >&2
     exit 0
     ;;
 esac
@@ -303,8 +289,6 @@ fi
 
 # --- enrollment -------------------------------------------------------------
 
-[ -n "$TOKEN" ] && [ -n "$AUTH_CODE" ] && fail "give --token or --auth-code, not both"
-
 if [ -n "$AUTH_CODE" ]; then
   [ -n "$AUTH_URL" ] || fail "--auth-code needs --auth-url (molt_auth's edge)"
   [ -n "$AUTH_KEYS" ] || fail "--auth-code needs --auth-keys (the pinned auth token keys)"
@@ -313,21 +297,12 @@ if [ -n "$AUTH_CODE" ]; then
   set -- enroll --auth-url "$AUTH_URL" --auth-keys "$AUTH_KEYS" --data-dir "$DATA_DIR"
   [ -n "$PLATFORM_URL" ] && set -- "$@" --platform-url "$PLATFORM_URL"
   MOLT_AUTH_CODE="$AUTH_CODE" "$HEADLESS_BIN" "$@"
-elif [ -n "$TOKEN" ]; then
-  case "$TOKEN" in
-    mcr_*) ;;
-    *) fail "token does not look like a runner token (expected mcr_ prefix)" ;;
-  esac
-  log "Enrolling with the platform${PLATFORM_URL:+ ($PLATFORM_URL)}"
-  set -- enroll --token "$TOKEN" --data-dir "$DATA_DIR"
-  [ -n "$PLATFORM_URL" ] && set -- "$@" --platform-url "$PLATFORM_URL"
-  "$HEADLESS_BIN" "$@"
 elif [ -f "$DATA_DIR/headless.json" ]; then
   log "Already set up; keeping the existing sign-in"
 elif [ "$LOGIN" = no ]; then
   log "Skipping sign-in (--no-login)"
 else
-  # Device code: prints a URL and a code, then waits for the approval.
+  # Link and code: prints a URL and a code, then waits for sign-in.
   log "Signing in with your account${PLATFORM_URL:+ ($PLATFORM_URL)}"
   set -- login --data-dir "$DATA_DIR"
   [ -n "$PLATFORM_URL" ] && set -- "$@" --platform-url "$PLATFORM_URL"
@@ -435,5 +410,4 @@ if [ "$ENROLLED" = false ]; then
   echo ""
   echo "    Next: sign in with your account, then rerun this installer:"
   echo "      $HEADLESS_BIN login --data-dir $DATA_DIR"
-  echo "    (or join a workspace as a runner: --token mcr_... from Workspace runners on its Machines tab at moltcode.com)"
 fi
