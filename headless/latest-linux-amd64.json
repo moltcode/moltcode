@@ -1,9 +1,9 @@
 {
   "name": "molt-headless",
-  "version": "1.0.586",
+  "version": "1.0.587",
   "os": "linux",
   "arch": "amd64",
-  "url": "https://github.com/moltcode/moltcode/releases/download/headless-v1.0.586/molt-headless-1.0.586-linux-amd64.tar.gz",
-  "sha256": "7b52a4c112b5115211c6462aed753a452f4400ee017851c78c42ea7ae927482e",
-  "size": 177035192
+  "url": "https://github.com/moltcode/moltcode/releases/download/headless-v1.0.587/molt-headless-1.0.587-linux-amd64.tar.gz",
+  "sha256": "24ee68d05065e00d4a6b51268bb3525ca16875926cd0d12ca4e969e90679302b",
+  "size": 177040749
 }
