@@ -251,27 +251,33 @@ SHA256="$(manifest_field sha256 "$TMP_DIR/manifest.json")"
   || fail "manifest at $MANIFEST_URL is missing version/url/sha256"
 
 PKG_NAME="molt-headless-$VERSION-$OS-$ARCH"
-PKG_DIR="$DATA_DIR/versions/$PKG_NAME"
 
 # Moves the unpacked package under versions/ and makes it the one that runs. A
 # runner that updates, or goes back from an update, may be changing the same
 # folder and link at this moment, so the binary does it under the lock the
 # runner takes. A binary from before that lock answers 2 (unknown command).
 # When the installed one does too, no runner here takes the lock.
+#
+# A folder that is there is never changed: a backend may still run from it,
+# also when `current` has moved on. 1.0.592's use-package replaces one that
+# `current` does not name, and without use-package nothing keeps two installs
+# apart. So the package gets a name no other install ever has. Later versions
+# make it <package>, -r2, -r3 and on under the lock.
 use_package() {
-  for bin in "$STAGING/$PKG_NAME/bin/molt-headless" "$HEADLESS_BIN"; do
+  pkg="$PKG_NAME-r$(date -u +%Y%m%d%H%M%S)$$"
+  mv "$TMP_DIR/extract/$PKG_NAME" "$STAGING/$pkg"
+  for bin in "$STAGING/$pkg/bin/molt-headless" "$HEADLESS_BIN"; do
     [ -x "$bin" ] || continue
     code=0
-    "$bin" use-package --data-dir "$DATA_DIR" "$STAGING/$PKG_NAME" >"$TMP_DIR/use-package.log" 2>&1 || code=$?
+    "$bin" use-package --data-dir "$DATA_DIR" "$STAGING/$pkg" >"$TMP_DIR/use-package.log" 2>&1 || code=$?
     case "$code" in
       0) return ;;
       2) ;;
       *) fail "could not switch to $PKG_NAME: $(tail -n 1 "$TMP_DIR/use-package.log")" ;;
     esac
   done
-  rm -rf "$PKG_DIR"
-  mv "$STAGING/$PKG_NAME" "$PKG_DIR"
-  ln -sfn "versions/$PKG_NAME" "$DATA_DIR/current"
+  mv "$STAGING/$pkg" "$DATA_DIR/versions/$pkg"
+  ln -sfn "versions/$pkg" "$DATA_DIR/current"
 }
 
 installed_pkg=""
@@ -279,8 +285,8 @@ if [ -L "$DATA_DIR/current" ]; then
   installed_pkg="$(basename "$(readlink "$DATA_DIR/current")")"
 fi
 
-# A version that was installed again while it was in use is <package>-r2.
-if [ "$FORCE" = false ] && [ "${installed_pkg%-r[0-9]}" = "$PKG_NAME" ] && [ -x "$HEADLESS_BIN" ]; then
+# <package>, or <package>-r and a number.
+if [ "$FORCE" = false ] && [ "${installed_pkg%%-r[0-9]*}" = "$PKG_NAME" ] && [ -x "$HEADLESS_BIN" ]; then
   log "Latest version $VERSION already installed at $DATA_DIR/versions/$installed_pkg"
 else
   log "Downloading $PKG_NAME ($TARBALL_URL)"
@@ -300,7 +306,6 @@ else
   # a folder nobody else has: a runner may be unpacking the same package, and an
   # installer that was killed may have left its own.
   STAGING="$(mktemp -d "$DATA_DIR/versions/.installing.XXXXXX")"
-  mv "$TMP_DIR/extract/$PKG_NAME" "$STAGING/$PKG_NAME"
   use_package
 fi
 
