@@ -34,8 +34,9 @@
 #   -h, --help          show this help
 #
 # Exit code 3 from `molt-headless run` means a sealed-workspace runner was
-# removed at auth. It is terminal: the service definitions here do not restart
-# on it; enroll a new code to reactivate.
+# removed at auth, or that its data is from a version before MoltDB (the log
+# has the command to run). It is terminal: the service definitions here do not
+# restart on it; enroll a new code to reactivate.
 set -eu
 
 BASE_URL="${MOLT_HEADLESS_BASE_URL:-https://raw.githubusercontent.com/moltcode/moltcode/release-feeds/headless}"
@@ -87,8 +88,9 @@ Options:
   -h, --help          show this help
 
 Exit code 3 from `molt-headless run` means a sealed-workspace runner was
-removed at auth. It is terminal: the installed service does not restart on it;
-enroll a new code to reactivate.
+removed at auth, or that its data is from a version before MoltDB (the log has
+the command to run). It is terminal: the installed service does not restart on
+it; enroll a new code to reactivate.
 USAGE
 }
 
@@ -202,8 +204,8 @@ PLIST
 }
 
 # launchd's KeepAlive cannot exempt specific exit codes, so a wrapper maps
-# exit code 3 (removed at auth / unsupported legacy enrollment) to a successful
-# exit, which SuccessfulExit=false does not restart.
+# exit code 3 (removed at auth, unsupported legacy enrollment, data from before
+# MoltDB) to a successful exit, which SuccessfulExit=false does not restart.
 launchd_wrapper() {
   cat <<WRAPPER
 #!/bin/sh
@@ -211,7 +213,7 @@ launchd_wrapper() {
 code=\$?
 case "\$code" in
   3)
-    echo "molt-headless exited with terminal status \$code; not restarting (sign in again or re-enroll, then restart the service)" >&2
+    echo "molt-headless exited with terminal status \$code; not restarting (the lines above say what to do, then restart the service)" >&2
     exit 0
     ;;
 esac
@@ -234,7 +236,8 @@ command -v curl >/dev/null 2>&1 || fail "curl is required"
 command -v tar >/dev/null 2>&1 || fail "tar is required"
 
 TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/molt-headless-install.XXXXXX")"
-trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
+STAGING=""
+trap 'rm -rf "$TMP_DIR" ${STAGING:+"$STAGING"}' EXIT INT TERM
 
 MANIFEST_URL="$BASE_URL/latest-$OS-$ARCH.json"
 log "Resolving latest headless build: $MANIFEST_URL"
@@ -250,13 +253,35 @@ SHA256="$(manifest_field sha256 "$TMP_DIR/manifest.json")"
 PKG_NAME="molt-headless-$VERSION-$OS-$ARCH"
 PKG_DIR="$DATA_DIR/versions/$PKG_NAME"
 
+# Moves the unpacked package under versions/ and makes it the one that runs. A
+# runner that updates, or goes back from an update, may be changing the same
+# folder and link at this moment, so the binary does it under the lock the
+# runner takes. A binary from before that lock answers 2 (unknown command).
+# When the installed one does too, no runner here takes the lock.
+use_package() {
+  for bin in "$STAGING/$PKG_NAME/bin/molt-headless" "$HEADLESS_BIN"; do
+    [ -x "$bin" ] || continue
+    code=0
+    "$bin" use-package --data-dir "$DATA_DIR" "$STAGING/$PKG_NAME" >"$TMP_DIR/use-package.log" 2>&1 || code=$?
+    case "$code" in
+      0) return ;;
+      2) ;;
+      *) fail "could not switch to $PKG_NAME: $(tail -n 1 "$TMP_DIR/use-package.log")" ;;
+    esac
+  done
+  rm -rf "$PKG_DIR"
+  mv "$STAGING/$PKG_NAME" "$PKG_DIR"
+  ln -sfn "versions/$PKG_NAME" "$DATA_DIR/current"
+}
+
 installed_pkg=""
 if [ -L "$DATA_DIR/current" ]; then
   installed_pkg="$(basename "$(readlink "$DATA_DIR/current")")"
 fi
 
-if [ "$FORCE" = false ] && [ "$installed_pkg" = "$PKG_NAME" ] && [ -x "$HEADLESS_BIN" ]; then
-  log "Latest version $VERSION already installed at $PKG_DIR"
+# A version that was installed again while it was in use is <package>-r2.
+if [ "$FORCE" = false ] && [ "${installed_pkg%-r[0-9]}" = "$PKG_NAME" ] && [ -x "$HEADLESS_BIN" ]; then
+  log "Latest version $VERSION already installed at $DATA_DIR/versions/$installed_pkg"
 else
   log "Downloading $PKG_NAME ($TARBALL_URL)"
   curl -fSL --retry 3 --progress-bar -o "$TMP_DIR/$PKG_NAME.tar.gz" "$TARBALL_URL"
@@ -266,16 +291,17 @@ else
     || fail "sha256 mismatch for $PKG_NAME.tar.gz (expected $SHA256, got $actual_sha)"
   log "Checksum verified ($SHA256)"
 
-  log "Installing to $PKG_DIR"
+  log "Installing under $DATA_DIR/versions"
   mkdir -p "$TMP_DIR/extract" "$DATA_DIR/versions"
   tar -xzf "$TMP_DIR/$PKG_NAME.tar.gz" -C "$TMP_DIR/extract"
   [ -x "$TMP_DIR/extract/$PKG_NAME/bin/molt-headless" ] \
     || fail "tarball did not contain $PKG_NAME/bin/molt-headless"
-  rm -rf "$PKG_DIR"
-  # Stage next to the destination so the final move is a same-filesystem rename.
-  mv "$TMP_DIR/extract/$PKG_NAME" "$DATA_DIR/versions/.incoming-$PKG_NAME"
-  mv "$DATA_DIR/versions/.incoming-$PKG_NAME" "$PKG_DIR"
-  ln -sfn "versions/$PKG_NAME" "$DATA_DIR/current"
+  # Next to the installed packages, so that moving it there is a rename, and in
+  # a folder nobody else has: a runner may be unpacking the same package, and an
+  # installer that was killed may have left its own.
+  STAGING="$(mktemp -d "$DATA_DIR/versions/.installing.XXXXXX")"
+  mv "$TMP_DIR/extract/$PKG_NAME" "$STAGING/$PKG_NAME"
+  use_package
 fi
 
 # Best-effort CLI convenience; the service uses the absolute path either way.
