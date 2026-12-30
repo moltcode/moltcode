@@ -25,7 +25,7 @@ Every version is on the [Releases](https://github.com/moltcode/moltcode/releases
 
 ## Pricing
 
-The desktop app is free for local work. Shared workspaces are paid per workspace: Pro $12, Team $49 or Business $99 a month, and invited members never pay. Molt Connect Pro is a separate personal subscription at $4.99/month on moltcode.com. See [current pricing and limits](https://moltcode.com/pricing/).
+The desktop app is free for local work and requires no account. An eligible account can create its first shared workspace for free, with 250 posts and 1 GB of files and no card required. Paid plans cost $12 for Pro, $49 for Team or $99 for Business per workspace per month. Invited members never pay. Molt Connect Pro is a separate personal subscription at $4.99/month on moltcode.com. See [current pricing and limits](https://moltcode.com/pricing/).
 
 ## About this repository
 
