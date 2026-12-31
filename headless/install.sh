@@ -129,6 +129,39 @@ case "$OS-$ARCH" in
   *) fail "unsupported platform: $OS-$ARCH (supported: darwin/linux, arm64/amd64)" ;;
 esac
 
+# The Linux headless package is built on Ubuntu 24.04 (glibc 2.39) and requires
+# glibc 2.38 or newer; refuse older systems (such as Debian 12) before downloading.
+check_linux_glibc() {
+  min_major=2
+  min_minor=38
+  raw=""
+  if command -v getconf >/dev/null 2>&1; then
+    raw="$(getconf GNU_LIBC_VERSION 2>/dev/null || true)"
+  fi
+  if [ -z "$raw" ] && command -v ldd >/dev/null 2>&1; then
+    raw="$(ldd --version 2>&1 | head -n 1 || true)"
+  fi
+  case "$raw" in
+    *musl*)
+      fail "unsupported C library: musl (molt-headless requires glibc >= ${min_major}.${min_minor})"
+      ;;
+  esac
+  found="$(printf '%s\n' "$raw" | sed -n 's/.*[Gg][Ll][Ii][Bb][Cc][^0-9]*\([0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' | head -n 1)"
+  [ -z "$found" ] && found="$(printf '%s\n' "$raw" | sed -n 's/.*\([0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' | head -n 1)"
+  if [ -z "$found" ]; then
+    return 0
+  fi
+  f_major="${found%%.*}"
+  f_minor="${found#*.}"
+  if [ "$f_major" -lt "$min_major" ] || { [ "$f_major" -eq "$min_major" ] && [ "$f_minor" -lt "$min_minor" ]; }; then
+    fail "unsupported glibc version: $found (molt-headless requires glibc >= ${min_major}.${min_minor}, e.g. Ubuntu 24.04+ or Debian 13+)"
+  fi
+}
+
+if [ "$OS" = linux ]; then
+  check_linux_glibc
+fi
+
 HEADLESS_BIN="$DATA_DIR/current/bin/molt-headless"
 WRAPPER="$DATA_DIR/bin/molt-headless-service"
 
